@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生图模型尺寸验证</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e6e9ef;
+      --blue: #3168f4;
+      --blue-soft: #edf3ff;
+      --green: #087a55;
+      --green-soft: #e8f8f1;
+      --shadow: 0 8px 30px rgba(25, 38, 64, .07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .brand-bar {
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      color: #fff;
+      background: #172033;
+    }
+
+    .brand-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 58px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-weight: 850;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .24));
+    }
+
+    .brand-link:hover { color: #a9c2ff; }
+
+    .brand-note {
+      margin: 0;
+      color: #c4ccda;
+      font-size: 13px;
+    }
+
+    .brand-note a {
+      color: #fff;
+      font-weight: 750;
+      text-underline-offset: 3px;
+    }
+
+    .wrap {
+      width: min(1320px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 56px 0 34px;
+      background: linear-gradient(135deg, #fff 0%, #f0f5ff 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .label {
+      margin: 0 0 10px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 58px);
+      letter-spacing: -.045em;
+      line-height: 1.08;
+    }
+
+    .intro {
+      max-width: 760px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .summary-item {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.82);
+    }
+
+    .summary-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .summary-item strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 24px;
+    }
+
+    main { padding: 30px 0 64px; }
+
+    .request-note {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .request-note h2 { margin: 0 0 7px; font-size: 17px; }
+    .request-note p { margin: 0; color: var(--muted); line-height: 1.65; }
+    .request-note code { color: var(--text); }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter {
+      appearance: none;
+      padding: 9px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--card);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter.active {
+      border-color: var(--blue);
+      color: #fff;
+      background: var(--blue);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .image-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 280px;
+      padding: 14px;
+      background-color: #e9edf3;
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,.55) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,.55) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,.55) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,.55) 75%);
+      background-size: 22px 22px;
+      background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+    }
+
+    .image-box a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .image-box img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 5px;
+      box-shadow: 0 5px 18px rgba(20, 31, 50, .17);
+    }
+
+    .failed-image {
+      color: #b42318;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .content { padding: 18px; }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ratio {
+      font-size: 31px;
+      font-weight: 850;
+      letter-spacing: -.04em;
+    }
+
+    .status {
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: var(--green);
+      background: var(--green-soft);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status.failed { color: #b42318; background: #fff0ee; }
+
+    .dimensions {
+      margin: 5px 0 15px;
+      color: var(--blue);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .model {
+      margin: 0;
+      color: var(--text);
+      font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 13px 0;
+    }
+
+    .pill {
+      padding: 5px 8px;
+      border-radius: 7px;
+      color: var(--muted);
+      background: #f3f5f8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .prompt {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    details {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 13px;
+    }
+
+    summary {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    pre {
+      margin: 12px 0 0;
+      padding: 12px;
+      overflow-x: auto;
+      border-radius: 9px;
+      color: #d9e3f0;
+      background: #111827;
+      font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      padding: 22px 0 34px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 660px) {
+      .wrap { width: min(100% - 22px, 1320px); }
+      .brand-inner { align-items: flex-start; flex-direction: column; gap: 7px; padding: 12px 0; }
+      header { padding-top: 38px; }
+      .summary { grid-template-columns: 1fr 1fr; }
+      .request-note { display: block; }
+      .grid { grid-template-columns: 1fr; }
+      .image-box { height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-bar">
+    <div class="wrap brand-inner">
+      <a class="brand-link" href="https://qiuqiutoken.com/" target="_blank" rel="noopener noreferrer" aria-label="访问球球 Token 官网">
+        <img class="brand-logo" src="assets/qiuqiu-token-logo.png" alt="" aria-hidden="true">
+        <span>球球 Token</span>
+      </a>
+      <p class="brand-note">本页所有图片生成与模型验证均由 <a href="https://qiuqiutoken.com/" target="_blank" rel="noopener noreferrer">qiuqiutoken.com</a> 完成</p>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <p class="label">Image generation validation</p>
+      <h1>生图模型比例与尺寸</h1>
+      <p class="intro">本页面展示接口中全部生图模型的实际生成结果。每张图都通过对应模型真实请求生成，宽高数据从返回图片中直接读取。</p>
+      <section class="summary" aria-label="测试摘要">
+        <div class="summary-item"><span>测试模型</span><strong id="total">--</strong></div>
+        <div class="summary-item"><span>生成成功</span><strong id="success">--</strong></div>
+        <div class="summary-item"><span>覆盖比例</span><strong>10 种</strong></div>
+        <div class="summary-item"><span>分辨率档位</span><strong>1K / 2K / 4K</strong></div>
+      </section>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="request-note">
+      <div>
+        <h2>本次统一测试提示词</h2>
+        <p>一只橙色小猫坐在窗边，柔和阳光，简洁插画风格</p>
+      </div>
+      <p><code>POST /v1/images/generations</code><br>每次请求 <code>n: 1</code></p>
+    </section>
+
+    <nav class="filters" aria-label="按分辨率筛选">
+      <button class="filter active" data-tier="ALL">全部</button>
+      <button class="filter" data-tier="1K">1K</button>
+      <button class="filter" data-tier="2K">2K</button>
+      <button class="filter" data-tier="4K">4K</button>
+    </nav>
+
+    <section class="grid" id="grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="wrap">生成时间与文件大小仅代表本次实测。页面中不包含 API 令牌。</footer>
+
+  <script src="data.js"></script>
+  <script>
+    const report = window.MODEL_VALIDATION_DATA;
+    const grid = document.querySelector('#grid');
+    const filters = document.querySelectorAll('.filter');
+
+    document.querySelector('#total').textContent = report.total;
+    document.querySelector('#success').textContent = `${report.success} / ${report.total}`;
+
+    function formatBytes(bytes) {
+      if (!bytes) return '-';
+      return bytes >= 1048576
+        ? `${(bytes / 1048576).toFixed(2)} MiB`
+        : `${Math.round(bytes / 1024)} KiB`;
+    }
+
+    function formatSeconds(seconds) {
+      return Number.isFinite(seconds) ? `${seconds.toFixed(1)} 秒` : '-';
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function requestJson(item) {
+      return escapeHtml(JSON.stringify(item.request, null, 2));
+    }
+
+    function card(item) {
+      const ratio = item.display_ratio || item.actual_ratio || item.expected_ratio;
+      const dimensions = item.success ? `${item.width} × ${item.height} px` : '未生成';
+      const image = item.success
+        ? `<a href="${escapeHtml(item.asset)}" target="_blank" rel="noopener"><img loading="lazy" src="${escapeHtml(item.asset)}" alt="${escapeHtml(item.model)} 生成图"></a>`
+        : `<div class="failed-image">生成失败<br>${escapeHtml(item.error)}</div>`;
+      const simplified = item.actual_ratio && item.actual_ratio !== ratio
+        ? `约分比 ${item.actual_ratio}`
+        : `比例匹配`;
+
+      return `
+        <article class="card" data-tier="${escapeHtml(item.tier)}">
+          <div class="image-box">${image}</div>
+          <div class="content">
+            <div class="topline">
+              <div class="ratio">${escapeHtml(ratio)}</div>
+              <span class="status ${item.success ? '' : 'failed'}">${item.success ? '生成成功' : `HTTP ${item.http_status}`}</span>
+            </div>
+            <div class="dimensions">${escapeHtml(dimensions)}</div>
+            <p class="model">${escapeHtml(item.model)}</p>
+            <div class="meta">
+              <span class="pill">${escapeHtml(item.tier)}</span>
+              <span class="pill">${escapeHtml(item.format || '-')}</span>
+              <span class="pill">${escapeHtml(formatBytes(item.file_bytes))}</span>
+              <span class="pill">${escapeHtml(formatSeconds(item.duration_seconds))}</span>
+              <span class="pill">${escapeHtml(simplified)}</span>
+            </div>
+            <p class="prompt">提示词：${escapeHtml(item.prompt)}</p>
+            <details>
+              <summary>查看请求参数</summary>
+              <pre>POST ${escapeHtml(item.endpoint)}\nContent-Type: application/json\nAuthorization: Bearer ••••••\n\n${requestJson(item)}</pre>
+            </details>
+          </div>
+        </article>`;
+    }
+
+    function render(tier = 'ALL') {
+      const items = tier === 'ALL'
+        ? report.results
+        : report.results.filter(item => item.tier === tier);
+      grid.innerHTML = items.map(card).join('');
+    }
+
+    filters.forEach(button => {
+      button.addEventListener('click', () => {
+        filters.forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        render(button.dataset.tier);
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
